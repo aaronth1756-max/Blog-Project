@@ -1,0 +1,61 @@
+<?php
+include 'db.php';
+$username=trim($_POST["username"]);
+$password=trim($_POST["password"]);
+if(empty($username)||empty($password)){
+    header("Location:register.php?message=fill");
+    exit();
+}
+if(strlen($password)<8){
+    header("Location:register.php?message=shortpass");
+    exit();
+}
+if(strlen($username)<3){
+    header("Location:register.php?message=shortuser");
+    exit();
+}
+if(strlen($username)>20){
+    header("Location:register.php?message=longuser");
+    exit();
+}
+if(!preg_match('/[a-z]/',$password)){
+    header("Location:register.php?message=nosmalletter");
+    exit();
+}
+if(!preg_match('/[A-Z]/',$password)){
+    header("Location:register.php?message=nobigetter");
+    exit();
+}
+if(!preg_match('/[0-9]/',$password)){
+    header("Location:register.php?message=nonumber");
+    exit();
+}
+if(!preg_match('/[^a-zA-Z0-9]/',$password)){
+    header("Location:register.php?message=nospecial");
+    exit();
+}
+if(!preg_match('/^[a-zA-Z0-9_]+$/',$username)){
+    header("Location:register.php?message=invaliduser");
+    exit();
+}
+$stmt=$conn->prepare("select * from users where username=?");
+$stmt->bind_param("s",$username);
+$stmt->execute();
+$result=$stmt->get_result();
+if($result->num_rows>0){
+    header("Location:register.php?message=userexists");
+    exit();
+}
+$hashedpassword=password_hash($password,PASSWORD_DEFAULT);
+$stmt=$conn->prepare("insert into users(username,password) values(?,?)");
+$stmt->bind_param("ss",$username,$hashedpassword);
+$result=$stmt->execute();
+if($result===TRUE){
+    header("Location:login.php?message=registered");
+    exit();
+}
+else{
+    header("Location:register.php?message=regfailed");
+    exit();
+}
+?>

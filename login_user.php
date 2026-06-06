@@ -1,0 +1,30 @@
+<?php
+include 'db.php';
+$username=trim(htmlspecialchars($_POST["username"]));
+$password=trim(htmlspecialchars($_POST["password"]));
+if(empty($username)||empty($password)){
+    header("Location:login.php?message=fill");
+    exit();
+}
+$stmt=$conn->prepare("select * from users where username=?");
+$stmt->bind_param("s",$username);
+$stmt->execute();
+$result=$stmt->get_result();
+if($result->num_rows==0){
+    header("Location:login.php?message=nouser");
+    exit();
+}
+$user=$result->fetch_assoc();
+session_start();
+if(password_verify($password,$user['password'])){
+    $_SESSION['userid']=$user['id'];
+    $_SESSION['username']=$user['username'];
+    $_SESSION['role']=$user['role'];
+    header("Location:index.php");
+    exit();
+}
+else{
+    header("Location:login.php?message=wrongpass");
+    exit();
+}
+?>

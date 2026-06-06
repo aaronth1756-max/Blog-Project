@@ -1,0 +1,31 @@
+Security Measures Implemented
+
+1. SQL Injection Prevention
+- Implemented MySQLi prepared statements.
+- User input is bound using bind_param().
+
+2. Password Security
+- Passwords are hashed using password_hash().
+- Login uses password_verify().
+
+3. Session Authentication
+- User login state stored in PHP sessions.
+- Protected pages use auth.php.
+
+4. Input Validation
+- Username length validation.
+- Username character validation.
+- Password complexity validation.
+- Empty field validation.
+
+5. Client-Side Validation
+- Real-time password validation.
+- Disabled register button until requirements are met.
+
+6. XSS Protection
+- User-generated content sanitized using htmlspecialchars().
+
+7. Role-Based Access Control
+- Added role column to users table.
+- Admin and Editor roles implemented.
+- Only Admin users can delete posts.
